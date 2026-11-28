@@ -106,6 +106,7 @@ All routes require Bearer authentication except login. Writes require Admin, wit
 | POST | /api/job-roles/{jobRoleId:int}/trainings/{trainingId:int} | Link mandatory training |
 | POST / GET | /api/training-records | Record completion / list history |
 | GET | /api/training-records/{recordId:int} | Completion details |
+| DELETE | /api/training-records/{recordId:int} | Delete a completion and reevaluate compliance, for Admin only |
 | GET | /api/compliance/employees/{employeeId:guid} | Compliance dossier |
 | GET | /api/compliance/issues | Active employees' outstanding obligations |
 | GET | /api/compliance/esg-indicators | Organizational compliance summary, with optional `expirationWindowDays` |
@@ -126,6 +127,8 @@ Use enum strings in JSON. Unknown values are rejected. Explicit numeric codes ar
 Employee creation receives jobRole as a fixed enum string; its integer jobRoleId is returned and used in routes/filters. Employee numbers are trimmed and uppercased, and emails trimmed and lowercased. Dates must be UTC timestamps ending in Z; admission and completion cannot be future dates. Training duration must be positive, validity is 0-1200 months, deadlines are 0-36500 days, scores are optional values from 0 to 10 with at most two decimals, and certificate codes have a 60-character limit.
 
 Send a JSON object with at least one of `name`, `employeeNumber`, `email`, `hireDate`, `isActive`, or `jobRole` to PATCH an employee. Omitted fields keep their values. The request rejects explicit nulls, unknown properties and attempts to set the ID or department. A change to `jobRole` changes the derived department and applicable training requirements. A change to `hireDate` affects compliance deadlines. Use `{"isActive":false}` to deactivate an employee with training history while retaining their records.
+
+An Admin can delete a completion registered in error. Compliance then uses the previous record for that employee and training, or the admission deadline if no record remains.
 
 HTTP responses include 200 for reads, employee PATCH and login, 201 for resource creation, 204 for links and successful deletion, 400 for validation, 401 for missing or invalid authentication, 403 for insufficient roles, 404 for missing resources, and 500 for unexpected failures. Employee PATCH returns 409 for duplicate identifiers, and DELETE returns 409 when training records block deletion. Existing POSTs retain 422 for duplicate employee identifiers and requirement links. Domain and unexpected errors use RFC 7807 ProblemDetails.
 

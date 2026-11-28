@@ -74,3 +74,7 @@ No migration was needed. Concurrent Oracle requests were not exercised. Restart 
 ## V2 demonstration data
 
 The Release build completed without warnings and all 102 tests passed. Tests verified reference-only initialization for an empty InMemory database, explicit idempotent demonstration setup, and preservation of demonstration changes and deletions after reopening the database in a fresh context. The command requires a configured Oracle connection. No schema change was required.
+
+## V2 Phase 4 — Training records
+
+The Release build completed with zero warnings and errors. All 107 tests passed. HTTP tests verified Admin-only deletion, unchanged related data, and compliance based on the previous completion or the admission deadline. Swagger and the 21-request collection workflow were verified against the test host. No schema change was required.

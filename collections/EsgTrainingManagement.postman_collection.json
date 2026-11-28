@@ -36,7 +36,7 @@
       "key": "training_id"
     },
     {
-      "value": "1",
+      "value": "",
       "key": "record_id"
     },
     {
@@ -338,11 +338,18 @@
           },
           "event": [
             {
+              "listen": "prerequest",
+              "script": {
+                "exec": ["pm.collectionVariables.set(\"record_id\", \"\");"],
+                "type": "text/javascript"
+              }
+            },
+            {
               "listen": "test",
               "script": {
                 "exec": [
                   "pm.test(\"Record created\", () => pm.response.to.have.status(201));",
-                  "pm.collectionVariables.set(\"record_id\", pm.response.json().id);"
+                  "if (pm.response.code === 201) pm.collectionVariables.set(\"record_id\", pm.response.json().id);"
                 ],
                 "type": "text/javascript"
               }
@@ -364,6 +371,27 @@
             "header": [],
             "url": "{{base_url}}/api/training-records/{{record_id}}"
           }
+        },
+        {
+          "name": "Delete the training record created in this workflow",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": "{{base_url}}/api/training-records/{{record_id}}",
+            "description": "Requires Admin. The employee, training and requirement are preserved."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Training record deleted\", () => pm.response.to.have.status(204));",
+                  "if (pm.response.code === 204) pm.collectionVariables.set(\"record_id\", \"\");"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
         }
       ]
     },

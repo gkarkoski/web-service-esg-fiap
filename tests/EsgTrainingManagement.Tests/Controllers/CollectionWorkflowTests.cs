@@ -19,6 +19,7 @@ public class CollectionWorkflowTests
         var variables = document.RootElement.GetProperty("variable").EnumerateArray().ToDictionary(x => x.GetProperty("key").GetString()!, x => x.GetProperty("value").GetString()!);
         variables["base_url"] = "";
         Assert.Empty(variables["employee_delete_id"]);
+        Assert.Empty(variables["record_id"]);
         await using var factory = new CustomWebApplicationFactory();
         using var client = await factory.CreateSeededClientAsync(null);
         foreach (var folder in document.RootElement.GetProperty("item").EnumerateArray())
@@ -115,5 +116,10 @@ public class CollectionWorkflowTests
         var deleteResponses = delete.GetProperty("responses");
         Assert.True(deleteResponses.TryGetProperty("204", out _));
         Assert.True(deleteResponses.TryGetProperty("409", out _));
+
+        var recordDelete = paths.GetProperty("/api/training-records/{recordId}").GetProperty("delete");
+        Assert.Contains("Admin only", recordDelete.GetProperty("description").GetString());
+        Assert.True(recordDelete.GetProperty("security")[0].TryGetProperty("Bearer", out _));
+        Assert.True(recordDelete.GetProperty("responses").TryGetProperty("204", out _));
     }
 }
