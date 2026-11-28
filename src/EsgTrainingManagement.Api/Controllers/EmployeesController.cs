@@ -22,4 +22,29 @@ public class EmployeesController(EmployeeService service) : ControllerBase
         var employee = await service.CreateAsync(request, ct);
         return CreatedAtAction(nameof(Get), new { employeeId = employee.Id }, employee);
     }
+
+    [HttpPatch("{employeeId:guid}"), Authorize(Roles = "Admin,RH")]
+    [EndpointDescription("Admin or RH. Send one or more editable properties. Omitted properties retain their values. " +
+                         "Explicit null and unknown properties are rejected. Department follows the selected job role.")]
+    [ProducesResponseType<EmployeeResponse>(StatusCodes.Status200OK)]
+    [ProducesResponseType<ValidationProblemDetails>(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status403Forbidden)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status409Conflict)]
+    public Task<EmployeeResponse> Update(Guid employeeId, UpdateEmployeeRequest request, CancellationToken ct) =>
+        service.UpdateAsync(employeeId, request, ct);
+
+    [HttpDelete("{employeeId:guid}"), Authorize(Roles = "Admin")]
+    [EndpointDescription("Admin only. Deletes an employee without training records. Deactivate employees with history.")]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status403Forbidden)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status409Conflict)]
+    public async Task<IActionResult> Delete(Guid employeeId, CancellationToken ct)
+    {
+        await service.DeleteAsync(employeeId, ct);
+        return NoContent();
+    }
 }

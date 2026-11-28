@@ -3,7 +3,6 @@ using EsgTrainingManagement.Api.Data;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.EntityFrameworkCore;
-using Microsoft.EntityFrameworkCore.Infrastructure;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
@@ -37,7 +36,14 @@ public class CustomWebApplicationFactory(string signingKey = "test-only-signing-
         await DbSeeder.SeedAsync(scope.ServiceProvider.GetRequiredService<AppDbContext>(), TimeProvider.System);
         if (role is not null)
         {
-            var response = await client.PostAsJsonAsync("/api/auth/login", new { email = role == "Admin" ? "admin@esg.com" : "auditor@esg.com", password = role == "Admin" ? "Admin@123" : "Auditor@123" });
+            var (email, password) = role switch
+            {
+                "Admin" => ("admin@esg.com", "Admin@123"),
+                "Auditor" => ("auditor@esg.com", "Auditor@123"),
+                "RH" => ("rh@esg.com", "RH@123"),
+                _ => throw new ArgumentOutOfRangeException(nameof(role), role, "Unknown test role.")
+            };
+            var response = await client.PostAsJsonAsync("/api/auth/login", new { email, password });
             response.EnsureSuccessStatusCode();
             var token = await response.Content.ReadFromJsonAsync<EsgTrainingManagement.Api.Security.TokenResponse>();
             client.DefaultRequestHeaders.Authorization = new("Bearer", token!.Token);
