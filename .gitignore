@@ -4,6 +4,7 @@
 **/publish/
 artifacts/
 AGENTS.md
+implementation_plan.md
 
 # IDE settings and user-specific files
 .vs/
