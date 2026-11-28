@@ -45,3 +45,16 @@ The machine initially lacked ASP.NET Core 8. A workspace-local .NET 8 SDK was in
 - Import the collection into Postman or Insomnia and execute it against the Oracle-backed API. The JSON and its request sequence were tested separately; actual client import, scripts and client-specific behavior remain unverified.
 
 The academic delivery is not fully validated until these external checks pass. Real credentials, local instruction files, IDE state and build output are excluded from the delivery archives.
+
+## V2 Phase 2 — 2026-11-28
+
+| Check | Result |
+| --- | --- |
+| Release build with .NET SDK 8.0.428 | Passed, zero warnings and zero errors |
+| Automated suite | 72 passed, zero failed or skipped. HTTP and collection workflow tests used InMemory and JWT. |
+| Swagger | Development OpenAPI test verified Bearer authorization, the optional `expirationWindowDays` parameter with default 30, HTTP 400, and the new response schemas. |
+| Oracle SQL translation | The Oracle EF Core provider generated SQL for the organizational aggregation in an automated test. |
+| Oracle FIAP execution | Read-only verification executed indicators with 30- and 60-day windows and checked the employee dossier and its projected department. The check issued SELECTs only. |
+| Postman collection | Structural script validated six folders and 17 requests. The HTTP workflow executed against the InMemory host. Desktop import in Postman and Insomnia remains unverified. |
+
+Phase 2 involved no schema changes. Oracle write constraints and concurrency were outside the read-only check.

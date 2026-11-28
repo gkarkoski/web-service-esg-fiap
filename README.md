@@ -99,7 +99,7 @@ All routes require Bearer authentication except login. All writes require Admin.
 | GET | /api/training-records/{recordId:int} | Completion details |
 | GET | /api/compliance/employees/{employeeId:guid} | Compliance dossier |
 | GET | /api/compliance/issues | Active employees' outstanding obligations |
-| GET | /api/compliance/esg-indicators | Company adherence by ESG pillar |
+| GET | /api/compliance/esg-indicators | Organizational compliance summary, with optional `expirationWindowDays` |
 
 Lists accept pageNumber (default 1) and pageSize (default 10, maximum 50), and return items, pageNumber, pageSize, totalCount and totalPages. Invalid pagination returns 400. Filters: employees use jobRoleId/isActive; trainings use esgPillar/title; records use employeeId/trainingId; issues use status/department. Each issue row represents one employee-training obligation. Queries use no tracking, DTO projections, deterministic ordering, database counts and database pagination. Indicators aggregate in the database.
 
@@ -132,7 +132,15 @@ Expiry is completedAt.AddMonths(validityMonths); zero validity means lifetime an
 
 Expired records remain Expired rather than Pending. Admission deadlines only apply when no record exists. Optional requirements are excluded. Issues include only Expired, Pending and ExpiringSoon, and reject other status filters. Inactive employees are available in dossiers/history but excluded from issues and company indicators.
 
-Adherence is (Compliant + ExpiringSoon) / (Compliant + ExpiringSoon + Expired + Pending) * 100. WithinDeadline is excluded from the denominator. No due obligations means 100% with a due count of zero. Percentages round to two decimals, midpoint away from zero. Indicators always include all three pillars.
+The employee dossier includes the department in `employee.department`. Each `mandatoryTrainings` item contains the training, deadline, latest completion, expiry and status. Individual adherence is (Compliant + ExpiringSoon) / (Compliant + ExpiringSoon + Expired + Pending) × 100. WithinDeadline is excluded from the denominator. When there are no due obligations, the dossier reports 100% adherence and a due count of zero.
+
+### Organizational ESG indicators
+
+`GET /api/compliance/esg-indicators` now returns a single organization-wide summary object, replacing the previous array by ESG pillar. It reports total, active and inactive employees, compliant and non-compliant active employees, both percentages, and employee counts for pending, expired and upcoming mandatory trainings.
+
+An active employee is non-compliant if any mandatory training is Pending or Expired. Active employees without due obligations are compliant. An upcoming expiration does not change overall compliance. Each employee counts once per category and can appear in more than one category. Each percentage uses active employees as its denominator and is rounded to at most two decimal places, with midpoints rounded away from zero. An organization with no active employees reports zero for both percentages.
+
+Use `?expirationWindowDays=60` to change the upcoming-expiration window for this endpoint. The default is 30. This window includes expiration strictly after the current UTC time and up to and including the last instant of the requested window. Values must be positive integers that fit the supported UTC date range. Invalid values return HTTP 400. The employee dossier and issues list retain their 30-day window.
 
 ## Tests
 

@@ -296,7 +296,8 @@
           "request": {
             "method": "GET",
             "header": [],
-            "url": "{{base_url}}/api/compliance/employees/{{employee_id}}"
+            "url": "{{base_url}}/api/compliance/employees/{{employee_id}}",
+            "description": "Employee details include department. Mandatory training items contain training and compliance details."
           }
         },
         {
@@ -320,7 +321,16 @@
           "request": {
             "method": "GET",
             "header": [],
-            "url": "{{base_url}}/api/compliance/esg-indicators"
+            "url": "{{base_url}}/api/compliance/esg-indicators",
+            "description": "Returns one organizational summary object with a default 30-day expiration window."
+          }
+        },
+        {
+          "name": "ESG indicators with a 60-day expiration window",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{base_url}}/api/compliance/esg-indicators?expirationWindowDays=60"
           }
         }
       ]
