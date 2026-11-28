@@ -28,6 +28,10 @@
       "key": "employee_id"
     },
     {
+      "value": "",
+      "key": "employee_delete_id"
+    },
+    {
       "value": "1",
       "key": "training_id"
     },
@@ -140,6 +144,81 @@
             "header": [],
             "url": "{{base_url}}/api/employees/{{employee_id}}"
           }
+        },
+        {
+          "name": "Correct employee name and hire date",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/employees/{{employee_id}}",
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n  \"name\": \"Corrected Example Employee\",\r\n  \"hireDate\": \"2026-01-02T00:00:00Z\"\r\n}"
+            },
+            "description": "Requires Admin or RH. Edits only the supplied properties and keeps the employee available for the training workflows."
+          }
+        },
+        {
+          "name": "Register disposable employee",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/employees",
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n  \"employeeNumber\": \"API-DELETE-001\",\r\n  \"email\": \"api.delete.employee@example.com\",\r\n  \"hireDate\": \"2026-01-01T00:00:00Z\",\r\n  \"jobRole\": \"Operator\",\r\n  \"name\": \"Disposable Employee\",\r\n  \"isActive\": false\r\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "exec": ["pm.collectionVariables.set(\"employee_delete_id\", \"\");"],
+                "type": "text/javascript"
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Disposable employee created\", () => pm.response.to.have.status(201));",
+                  "if (pm.response.code === 201) pm.collectionVariables.set(\"employee_delete_id\", pm.response.json().id);"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        },
+        {
+          "name": "Delete disposable employee",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": "{{base_url}}/api/employees/{{employee_delete_id}}",
+            "description": "Requires Admin. Targets only the disposable employee created by the preceding request."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Disposable employee deleted\", () => pm.response.to.have.status(204));",
+                  "if (pm.response.code === 204) pm.collectionVariables.set(\"employee_delete_id\", \"\");"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
         }
       ]
     },

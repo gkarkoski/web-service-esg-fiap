@@ -11,4 +11,5 @@ foreach ($item in $requests) {
     if ($item.request.body) { $null = $item.request.body.raw.Replace('{{training_id}}', '1') | ConvertFrom-Json }
 }
 if (($collection.variable | Where-Object key -eq jwt_token).value -ne '') { throw 'The exported JWT must be empty.' }
+if (($collection.variable | Where-Object key -eq employee_delete_id).value -ne '') { throw 'The exported disposable employee ID must be empty.' }
 Write-Output "Collection JSON, workflow folders, variables and $($requests.Count) requests validated. Actual Postman/Insomnia import is a separate check."

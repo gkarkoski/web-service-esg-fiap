@@ -58,3 +58,15 @@ The academic delivery is not fully validated until these external checks pass. R
 | Postman collection | Structural script validated six folders and 17 requests. The HTTP workflow executed against the InMemory host. Desktop import in Postman and Insomnia remains unverified. |
 
 Phase 2 involved no schema changes. Oracle write constraints and concurrency were outside the read-only check.
+
+## V2 Phase 3 — 2026-11-28
+
+| Check | Result |
+| --- | --- |
+| Release build with .NET SDK 8.0.428 | Passed, zero warnings and zero errors |
+| Automated suite | 100 passed, zero failed or skipped. HTTP tests used InMemory and real JWT login. Tests exercised RH and Auditor permissions, PATCH validation and normalization, changes reflected in compliance, deactivation with history intact, and restricted deletion. |
+| Swagger | Verified both employee routes, PATCH fields and optionality, authorization descriptions, and response codes for deletion and conflicts. |
+| Oracle FIAP execution | Verified employee updates, rejection of a duplicate employee number by the unique index, rejection of deletion with training history by the foreign key, and deletion without history. The check rolled back its transaction and confirmed that the synthetic rows were absent. |
+| Postman collection | Structural validation and all 20 HTTP workflow requests passed against the InMemory host. The DELETE example used an employee registered for that request. Desktop import remains unverified. |
+
+No migration was needed. Concurrent Oracle requests were not exercised. Restart behavior for deleted demonstration rows remains subject to the separate seed change.

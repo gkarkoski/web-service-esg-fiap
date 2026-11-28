@@ -18,6 +18,7 @@ public class CollectionWorkflowTests
         using var document = JsonDocument.Parse(await File.ReadAllTextAsync(Path.Combine(root!.FullName, "collections", "EsgTrainingManagement.postman_collection.json")));
         var variables = document.RootElement.GetProperty("variable").EnumerateArray().ToDictionary(x => x.GetProperty("key").GetString()!, x => x.GetProperty("value").GetString()!);
         variables["base_url"] = "";
+        Assert.Empty(variables["employee_delete_id"]);
         await using var factory = new CustomWebApplicationFactory();
         using var client = await factory.CreateSeededClientAsync(null);
         foreach (var folder in document.RootElement.GetProperty("item").EnumerateArray())
@@ -34,12 +35,26 @@ public class CollectionWorkflowTests
             using var message = new HttpRequestMessage(new HttpMethod(method), url);
             if (request.TryGetProperty("body", out var body)) message.Content = new StringContent(Substitute(body.GetProperty("raw").GetString()!), Encoding.UTF8, "application/json");
             var response = await client.SendAsync(message);
-            var expected = method == "GET" || url == "/api/auth/login" ? HttpStatusCode.OK : url.StartsWith("/api/job-roles/") ? HttpStatusCode.NoContent : HttpStatusCode.Created;
+            var expected = method switch
+            {
+                "GET" or "PATCH" => HttpStatusCode.OK,
+                "DELETE" => HttpStatusCode.NoContent,
+                "POST" when url == "/api/auth/login" => HttpStatusCode.OK,
+                "POST" when url.StartsWith("/api/job-roles/") => HttpStatusCode.NoContent,
+                "POST" => HttpStatusCode.Created,
+                _ => throw new InvalidOperationException($"Unsupported collection method {method}.")
+            };
             Assert.True(expected == response.StatusCode, $"{item.GetProperty("name").GetString()}: expected {expected}, got {response.StatusCode}: {await response.Content.ReadAsStringAsync()}");
             if (method != "POST" || expected == HttpStatusCode.NoContent) continue;
             var json = await response.Content.ReadFromJsonAsync<JsonElement>();
             if (url == "/api/auth/login") client.DefaultRequestHeaders.Authorization = new("Bearer", json.GetProperty("token").GetString());
-            else if (url == "/api/employees") variables["employee_id"] = json.GetProperty("id").GetString()!;
+            else if (url == "/api/employees")
+            {
+                var variable = item.GetProperty("name").GetString() == "Register disposable employee"
+                    ? "employee_delete_id"
+                    : "employee_id";
+                variables[variable] = json.GetProperty("id").GetString()!;
+            }
             else if (url == "/api/trainings") variables["training_id"] = json.GetProperty("id").ToString();
             else if (url == "/api/training-records") variables["record_id"] = json.GetProperty("id").ToString();
         }
@@ -85,5 +100,20 @@ public class CollectionWorkflowTests
         Assert.True(employee.TryGetProperty("department", out _));
         var trainings = schemas.GetProperty("MandatoryTrainingComplianceResponse").GetProperty("properties");
         Assert.False(trainings.TryGetProperty("employeeId", out _));
+
+        var employeeActions = paths.GetProperty("/api/employees/{employeeId}");
+        var patch = employeeActions.GetProperty("patch");
+        Assert.Contains("Admin or RH", patch.GetProperty("description").GetString());
+        Assert.True(patch.GetProperty("security")[0].TryGetProperty("Bearer", out _));
+        Assert.True(patch.GetProperty("responses").TryGetProperty("409", out _));
+        var patchSchema = schemas.GetProperty("UpdateEmployeeRequest");
+        Assert.True(!patchSchema.TryGetProperty("required", out var required) || required.GetArrayLength() == 0);
+        string[] editable = ["email", "employeeNumber", "hireDate", "isActive", "jobRole", "name"];
+        Assert.Equal(editable, patchSchema.GetProperty("properties").EnumerateObject().Select(item => item.Name).Order());
+        var delete = employeeActions.GetProperty("delete");
+        Assert.Contains("Admin only", delete.GetProperty("description").GetString());
+        var deleteResponses = delete.GetProperty("responses");
+        Assert.True(deleteResponses.TryGetProperty("204", out _));
+        Assert.True(deleteResponses.TryGetProperty("409", out _));
     }
 }
