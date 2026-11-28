@@ -88,3 +88,16 @@ The Release build completed with zero warnings and errors. All 125 tests passed,
 The Release build completed with zero warnings and errors. All 139 tests passed. HTTP tests verified Admin and RH authorization, composite-key protection, optional requirements in management, exclusion from compliance, and historical records after unlinking. Swagger and the 28-request collection workflow passed against the InMemory host.
 
 A separate Oracle FIAP transaction confirmed that the management projection, compliance queries, requirement changes, retention of historical expiration dates, and restricted training deletions work against the real schema. It tested blocking foreign keys for both a requirement and a completion. The transaction was rolled back and the synthetic rows were confirmed absent. No concurrent requests were exercised and no schema change was required.
+
+## V2 Phase 7 — Final delivery
+
+| Check | Result |
+| --- | --- |
+| .NET 8 restore and Release build | Passed with zero build warnings and errors |
+| Automated suite | 139 passed, zero failed or skipped. Includes the 28-request HTTP collection workflow. |
+| EF Core migration snapshot | No model changes pending. Existing Oracle migrations included in the source archive. |
+| Docker | Image build passed. A temporary Development container served the Swagger UI and OpenAPI and issued RH and Auditor tokens. It returned the expected HTTP 400, 403 and 401 for invalid or unauthorized requests. |
+| PATCH OpenAPI | All three schemas document a non-empty object, supported fields, null and unknown-field restrictions, and an example using zero or false. |
+| Archive audit | The source archive contains 71 entries and the collection archive contains one. Required projects, migrations, Docker files and documentation were present. Build outputs, local files, Oracle credentials and private JWT configuration were excluded. |
+
+The Docker check used a container without an Oracle connection. The separate rollback-based verification above exercised real Oracle reads and writes. Validation of concurrent Oracle requests and actual import in the Postman or Insomnia desktop clients remains open.
