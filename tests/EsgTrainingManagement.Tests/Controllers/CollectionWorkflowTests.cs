@@ -154,5 +154,16 @@ public class CollectionWorkflowTests
         var requirementSchema = schemas.GetProperty("UpdateRequirementRequest");
         Assert.True(!requirementSchema.TryGetProperty("required", out required) || required.GetArrayLength() == 0);
         Assert.True(schemas.GetProperty("JobRoleResponse").GetProperty("properties").TryGetProperty("optionalTrainings", out _));
+
+        foreach (var schema in new[] { patchSchema, trainingSchema, requirementSchema })
+        {
+            Assert.Equal(1, schema.GetProperty("minProperties").GetInt32());
+            Assert.False(schema.GetProperty("additionalProperties").GetBoolean());
+            Assert.DoesNotContain(schema.GetProperty("properties").EnumerateObject(), property =>
+                property.Value.TryGetProperty("nullable", out var nullable) && nullable.GetBoolean());
+        }
+        Assert.False(patchSchema.GetProperty("example").GetProperty("isActive").GetBoolean());
+        Assert.Equal(0, trainingSchema.GetProperty("example").GetProperty("validityMonths").GetInt32());
+        Assert.False(requirementSchema.GetProperty("example").GetProperty("isMandatory").GetBoolean());
     }
 }

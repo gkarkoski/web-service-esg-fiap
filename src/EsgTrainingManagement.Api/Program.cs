@@ -3,6 +3,7 @@ using System.Text;
 using System.Text.Json.Serialization;
 using EsgTrainingManagement.Api.Data;
 using EsgTrainingManagement.Api.Exceptions;
+using EsgTrainingManagement.Api.OpenApi;
 using EsgTrainingManagement.Api.Security;
 using EsgTrainingManagement.Api.Services;
 using FluentValidation;
@@ -63,6 +64,7 @@ builder.Services.AddSwaggerGen(o =>
     o.AddSecurityDefinition("Bearer",
         new OpenApiSecurityScheme { Type = SecuritySchemeType.Http, Scheme = "bearer", BearerFormat = "JWT" });
     o.OperationFilter<BearerSecurityOperationFilter>();
+    o.SchemaFilter<PatchRequestSchemaFilter>();
 });
 var app = builder.Build();
 app.Services.GetRequiredService<JwtSettings>();
