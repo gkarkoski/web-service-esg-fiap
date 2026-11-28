@@ -23,4 +23,17 @@ public class TrainingRecordsController(TrainingRecordService service) : Controll
         var result = await service.CreateAsync(request, ct);
         return CreatedAtAction(nameof(Get), new { recordId = result.Id }, result);
     }
+
+    [HttpDelete("{recordId:int}"), Authorize(Roles = "Admin")]
+    [EndpointDescription("Admin only. Deletes a completion record. Compliance is evaluated using the remaining history.")]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status403Forbidden)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status409Conflict)]
+    public async Task<IActionResult> Delete(int recordId, CancellationToken ct)
+    {
+        await service.DeleteAsync(recordId, ct);
+        return NoContent();
+    }
 }

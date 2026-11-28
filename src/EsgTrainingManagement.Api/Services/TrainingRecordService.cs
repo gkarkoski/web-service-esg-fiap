@@ -4,11 +4,14 @@ using EsgTrainingManagement.Api.DTOs;
 using EsgTrainingManagement.Api.Exceptions;
 using EsgTrainingManagement.Api.Models;
 using Microsoft.EntityFrameworkCore;
+using Oracle.ManagedDataAccess.Client;
 
 namespace EsgTrainingManagement.Api.Services;
 
 public class TrainingRecordService(AppDbContext db)
 {
+    private const string MissingRecord = "Training record not found.";
+
     private static readonly Expression<Func<TrainingRecord, TrainingRecordResponse>> Projection = x =>
         new(x.Id, x.EmployeeId, x.Employee.Name, x.TrainingId, x.Training.Title, x.CompletedAt, x.ExpiresAt, x.Score,
             x.CertificateCode);
@@ -34,7 +37,7 @@ public class TrainingRecordService(AppDbContext db)
 
     public async Task<TrainingRecordResponse> GetAsync(int id, CancellationToken ct) =>
         await db.TrainingRecords.AsNoTracking().Where(x => x.Id == id).Select(Projection).SingleOrDefaultAsync(ct) ??
-        throw new NotFoundException("Training record not found.");
+        throw new NotFoundException(MissingRecord);
 
     public async Task<TrainingRecordResponse> CreateAsync(CreateTrainingRecordRequest request, CancellationToken ct)
     {
@@ -53,5 +56,24 @@ public class TrainingRecordService(AppDbContext db)
         db.TrainingRecords.Add(record);
         await db.SaveChangesAsync(ct);
         return await GetAsync(record.Id, ct);
+    }
+
+    public async Task DeleteAsync(int id, CancellationToken ct)
+    {
+        var record = await db.TrainingRecords.SingleOrDefaultAsync(x => x.Id == id, ct) ??
+                     throw new NotFoundException(MissingRecord);
+        db.TrainingRecords.Remove(record);
+        try
+        {
+            await db.SaveChangesAsync(ct);
+        }
+        catch (DbUpdateConcurrencyException)
+        {
+            throw new NotFoundException(MissingRecord);
+        }
+        catch (DbUpdateException error) when (error.InnerException is OracleException { Number: 2292 })
+        {
+            throw new ConflictException("The training record is referenced by another resource.");
+        }
     }
 }
