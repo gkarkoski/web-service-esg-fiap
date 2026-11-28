@@ -49,7 +49,7 @@ dotnet run --project src/EsgTrainingManagement.Api --launch-profile http
 
 Replace placeholders locally. In Rider, select the `http` launch profile from launchSettings.json, which sets Development and port 8080. User-secrets are loaded only in Development; running the executable directly without that environment does not load them. Docker and other machines still need their own configuration. Environment variables override user-secrets when both are set.
 
-Outside Testing, a configured connection triggers MigrateAsync followed by the idempotent seed. Connection or migration errors fail startup. Without a connection, the API starts and logs that the database was not initialized. Database-backed routes require an Oracle connection.
+Outside Testing, a configured connection triggers MigrateAsync and initializes the three fixed job roles. Connection or migration errors fail startup. Without a connection, the API starts and logs that the database was not initialized. Database-backed routes require an Oracle connection.
 
 Swagger is available at [http://localhost:8080/swagger](http://localhost:8080/swagger) in Development. Log in through POST /api/auth/login and enter the returned token in Authorize. Public demonstration accounts configured in appsettings.json:
 
@@ -73,9 +73,13 @@ dotnet ef migrations has-pending-model-changes --project src/EsgTrainingManageme
 
 Employee PKs and record FKs use the Oracle provider's native GUID mapping to RAW(16). Employee creation generates Guid.NewGuid(). Enums use explicit integer conversions, strings use explicit lengths and VARCHAR2, and scores use NUMBER(5,2). Unique indexes protect normalized employee numbers and emails; FK and common filter indexes are included.
 
-Seed individually completes the three fixed roles and inserts four example trainings, twelve requirements, five employees and twelve records. It does not overwrite operational edits or refresh existing dates on reseeding. Initial dates are relative to the injected UTC clock.
+For a fresh evaluation database, run this one-time command with the Oracle connection configured:
 
-The current startup seed can recreate deleted demonstration rows. Use API-created employees when testing that a deletion survives an application restart.
+```powershell
+dotnet run --project src/EsgTrainingManagement.Api --launch-profile http -- --seed-demo
+```
+
+The command applies migrations, initializes the three fixed roles and adds four example trainings, twelve requirements, five employees and twelve records. It exits after initialization. Start the API normally afterward. Initial dates are relative to the injected UTC clock. On a database with existing data, normal startup preserves changes to demonstration rows and leaves deleted rows absent. Explicitly invoking `--seed-demo` again can fill missing examples, so reserve it for deliberate evaluation setup.
 
 | Seed employee GUID | Initial state |
 | --- | --- |
@@ -177,7 +181,7 @@ docker run --rm -p 127.0.0.1:8080:8080 -e ASPNETCORE_ENVIRONMENT=Development -e 
 
 The Dockerfile uses a multi-stage build and a non-root runtime user. The API listens on port 8080 inside the container. The command publishes it on port 8080 on your machine. To use another host port, for example 8081, use `-p 127.0.0.1:8081:8080` and update the browser URL and Postman `base_url`. [Docker port publishing](https://docs.docker.com/engine/network/port-publishing/)
 
-Development enables Swagger for the local demonstration. The default environment is Production, where Swagger is disabled. For a quick check of Swagger and login without Oracle, omit `-e ConnectionStrings__DefaultConnection`. For database operations, replace the Oracle placeholders in your shell. On startup, migrations and seed run against that configured schema. Pass `-e Jwt__SigningKey` if you configure a persistent signing key in the shell.
+Development enables Swagger for the local demonstration. The default environment is Production, where Swagger is disabled. For a quick check of Swagger and login without Oracle, omit `-e ConnectionStrings__DefaultConnection`. For database operations, replace the Oracle placeholders in your shell. On startup, migrations and job-role initialization run against that configured schema. To prepare a fresh evaluation database from the image, use `docker run --rm -e ConnectionStrings__DefaultConnection esg-training-management --seed-demo` before starting the container normally. Pass `-e Jwt__SigningKey` if you configure a persistent signing key in the shell.
 
 In **Docker Desktop**, go to **Images → Run → Optional settings**. Enter host port `8080` in the row for container port `8080/tcp`. Add `ASPNETCORE_ENVIRONMENT` with value `Development` and, for database operations, add `ConnectionStrings__DefaultConnection` with your Oracle connection string. [Run an image from Docker Desktop](https://docs.docker.com/desktop/use-desktop/images/#run-an-image-as-a-container)
 

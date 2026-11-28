@@ -70,3 +70,7 @@ Phase 2 involved no schema changes. Oracle write constraints and concurrency wer
 | Postman collection | Structural validation and all 20 HTTP workflow requests passed against the InMemory host. The DELETE example used an employee registered for that request. Desktop import remains unverified. |
 
 No migration was needed. Concurrent Oracle requests were not exercised. Restart behavior for deleted demonstration rows remains subject to the separate seed change.
+
+## V2 demonstration data
+
+The Release build completed without warnings and all 102 tests passed. Tests verified reference-only initialization for an empty InMemory database, explicit idempotent demonstration setup, and preservation of demonstration changes and deletions after reopening the database in a fresh context. The command requires a configured Oracle connection. No schema change was required.
