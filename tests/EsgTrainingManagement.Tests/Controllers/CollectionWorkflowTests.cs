@@ -68,5 +68,22 @@ public class CollectionWorkflowTests
             var security = paths.GetProperty(path).GetProperty("get").GetProperty("security");
             Assert.True(security[0].TryGetProperty("Bearer", out _));
         }
+
+        var indicators = paths.GetProperty("/api/compliance/esg-indicators").GetProperty("get");
+        Assert.True(indicators.GetProperty("security")[0].TryGetProperty("Bearer", out _));
+        Assert.Contains("previous array", indicators.GetProperty("description").GetString());
+        var window = Assert.Single(indicators.GetProperty("parameters").EnumerateArray());
+        Assert.Equal("expirationWindowDays", window.GetProperty("name").GetString());
+        Assert.Equal(30, window.GetProperty("schema").GetProperty("default").GetInt32());
+        var responses = indicators.GetProperty("responses");
+        Assert.True(responses.TryGetProperty("400", out _));
+        var responseSchema = responses.GetProperty("200").GetProperty("content").GetProperty("application/json")
+            .GetProperty("schema");
+        Assert.EndsWith("/EsgIndicatorResponse", responseSchema.GetProperty("$ref").GetString());
+        var schemas = json.GetProperty("components").GetProperty("schemas");
+        var employee = schemas.GetProperty("ComplianceEmployeeResponse").GetProperty("properties");
+        Assert.True(employee.TryGetProperty("department", out _));
+        var trainings = schemas.GetProperty("MandatoryTrainingComplianceResponse").GetProperty("properties");
+        Assert.False(trainings.TryGetProperty("employeeId", out _));
     }
 }

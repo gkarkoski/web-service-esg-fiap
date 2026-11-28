@@ -14,3 +14,14 @@ public class ComplianceQueryValidator : PaginationValidator<ComplianceQuery>
         RuleFor(x => x.Department).IsInEnum();
     }
 }
+
+public class EsgIndicatorQueryValidator : AbstractValidator<EsgIndicatorQuery>
+{
+    public EsgIndicatorQueryValidator(TimeProvider clock)
+    {
+        RuleFor(x => x.ExpirationWindowDays)
+            .GreaterThan(0)
+            .Must(days => days <= (DateTime.MaxValue.Date - clock.GetUtcNow().UtcDateTime.Date).Days)
+            .WithMessage("The expiration window exceeds the supported UTC date range.");
+    }
+}

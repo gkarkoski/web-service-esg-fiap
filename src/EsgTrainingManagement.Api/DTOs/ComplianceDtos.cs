@@ -1,4 +1,6 @@
+using System.ComponentModel;
 using EsgTrainingManagement.Api.Enums;
+using Microsoft.AspNetCore.Mvc;
 
 namespace EsgTrainingManagement.Api.DTOs;
 
@@ -19,16 +21,52 @@ public class ComplianceRow
 
 public record AdherenceSummary(int CompliantObligations, int DueObligations, decimal AdherencePercentage);
 
+public record ComplianceEmployeeResponse(
+    Guid Id,
+    string Name,
+    string EmployeeNumber,
+    string Email,
+    DateTime HireDate,
+    bool IsActive,
+    int JobRoleId,
+    string JobRoleName,
+    Department Department);
+
+public record MandatoryTrainingComplianceResponse(
+    int TrainingId,
+    string TrainingTitle,
+    EsgPillar EsgPillar,
+    DateTime Deadline,
+    DateTime? CompletedAt,
+    DateTime? ExpiresAt,
+    ComplianceStatus Status);
+
 public record EmployeeComplianceResponse(
-    EmployeeResponse Employee,
-    IReadOnlyList<ComplianceRow> MandatoryTrainings,
+    ComplianceEmployeeResponse Employee,
+    IReadOnlyList<MandatoryTrainingComplianceResponse> MandatoryTrainings,
     AdherenceSummary Summary);
 
 public record EsgIndicatorResponse(
-    EsgPillar EsgPillar,
-    int CompliantObligations,
-    int DueObligations,
-    decimal AdherencePercentage);
+    int TotalEmployees,
+    int ActiveEmployees,
+    int InactiveEmployees,
+    int CompliantEmployees,
+    int NonCompliantEmployees,
+    decimal CompliancePercentage,
+    decimal NonCompliancePercentage,
+    int EmployeesWithPendingTrainings,
+    int EmployeesWithExpiredTrainings,
+    int EmployeesWithExpiringTrainings,
+    int ExpirationWindowDays);
+
+public class EsgIndicatorQuery
+{
+    public const int DefaultExpirationWindowDays = 30;
+
+    [DefaultValue(DefaultExpirationWindowDays)]
+    [FromQuery(Name = "expirationWindowDays")]
+    public int ExpirationWindowDays { get; set; } = DefaultExpirationWindowDays;
+}
 
 public class ComplianceQuery : PaginationParams
 {

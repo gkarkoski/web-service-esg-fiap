@@ -50,7 +50,7 @@ public class ComplianceServiceTests
         var id = DbSeeder.EmployeeId(1);
         db.TrainingRecords.Add(new() { EmployeeId = id, TrainingId = 1, CompletedAt = Now.AddDays(-1), ExpiresAt = Now.AddDays(-1), CertificateCode = "NEWER-EXPIRED" });
         await db.SaveChangesAsync();
-        var service = new ComplianceService(db, new FixedTimeProvider(Now), new EmployeeService(db));
+        var service = new ComplianceService(db, new FixedTimeProvider(Now));
         Assert.Equal(ComplianceStatus.Expired, (await service.Query(id).SingleAsync(x => x.TrainingId == 1)).Status);
         db.TrainingRecords.Add(new() { EmployeeId = id, TrainingId = 1, CompletedAt = Now.AddDays(-1), ExpiresAt = null, CertificateCode = "TIE-LIFETIME" });
         await db.SaveChangesAsync();
@@ -61,16 +61,21 @@ public class ComplianceServiceTests
     public void ComplianceFiltersAndPaginationTranslateToOracleSql()
     {
         using var db = new AppDbContextFactory().CreateDbContext([]);
-        var service = new ComplianceService(db, new FixedTimeProvider(Now), new EmployeeService(db));
+        var service = new ComplianceService(db, new FixedTimeProvider(Now));
         var sql = service.Query(activeOnly: true).Where(x => x.Status == ComplianceStatus.Expired).OrderBy(x => x.EmployeeId).ThenBy(x => x.TrainingId).Skip(0).Take(10).ToQueryString();
         Assert.Contains("SELECT", sql);
         Assert.Contains("TrainingRecords", sql);
-        var aggregates = service.Query(activeOnly: true).GroupBy(x => x.EsgPillar).Select(g => new
-        {
-            Pillar = g.Key,
-            Compliant = g.Count(x => x.Status == ComplianceStatus.Compliant || x.Status == ComplianceStatus.ExpiringSoon),
-            Due = g.Count(x => x.Status != ComplianceStatus.WithinDeadline)
-        }).ToQueryString();
-        Assert.Contains("GROUP BY", aggregates);
+    }
+
+    [Fact]
+    public void OrganizationalIndicatorAggregationTranslatesToOracleSql()
+    {
+        using var db = new AppDbContextFactory().CreateDbContext([]);
+        var service = new ComplianceService(db, new FixedTimeProvider(Now));
+        var sql = service.QueryIndicatorCounts(60).ToQueryString();
+        Assert.Contains("GROUP BY", sql);
+        Assert.Contains("LEFT JOIN", sql);
+        Assert.Contains("TrainingRecords", sql);
+        Assert.Contains("TrainingRequirements", sql);
     }
 }
