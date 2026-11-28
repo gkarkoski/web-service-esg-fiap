@@ -59,7 +59,7 @@ Swagger is available at [http://localhost:8080/swagger](http://localhost:8080/sw
 | auditor@esg.com | Auditor@123 | Auditor |
 | rh@esg.com | RH@123 | RH |
 
-Replace DemoUsers configuration and use a private JWT key for real deployment. All three roles can read. Admin can perform all writes. RH can update employees and manage trainings. Login is anonymous.
+Replace DemoUsers configuration and use a private JWT key for real deployment. Login is anonymous. Authenticated permissions are listed below.
 
 ## Database
 
@@ -91,7 +91,15 @@ The command applies migrations, initializes the three fixed roles and adds four 
 
 ## Endpoints
 
-All routes require Bearer authentication except login. Admin and RH can update employees and manage training definitions. Admin can perform all writes. Creation responses include Location and linking a requirement returns 204. Roles and departments cannot be created through the API.
+All routes require Bearer authentication except login. Resource creation responses include Location. Roles and departments cannot be created through the API.
+
+| Operation | Admin | RH | Auditor |
+| --- | --- | --- | --- |
+| Read employees, trainings, requirements, history and compliance | Yes | Yes | Yes |
+| Create or delete employees | Yes | — | — |
+| Update employees | Yes | Yes | — |
+| Record or delete training completions | Yes | — | — |
+| Create, update or delete trainings and requirements | Yes | Yes | — |
 
 | Method | Route | Behavior |
 | --- | --- | --- |
@@ -104,8 +112,10 @@ All routes require Bearer authentication except login. Admin and RH can update e
 | GET | /api/trainings/{trainingId:int} | Training details |
 | PATCH | /api/trainings/{trainingId:int} | Update selected training fields, for Admin and RH |
 | DELETE | /api/trainings/{trainingId:int} | Delete an unused training, for Admin and RH |
-| GET | /api/job-roles | Roles and mandatory trainings |
-| POST | /api/job-roles/{jobRoleId:int}/trainings/{trainingId:int} | Link mandatory training |
+| GET | /api/job-roles | Roles with separate mandatory and optional training lists |
+| POST | /api/job-roles/{jobRoleId:int}/trainings/{trainingId:int} | Link a mandatory training, for Admin and RH |
+| PATCH | /api/job-roles/{jobRoleId:int}/trainings/{trainingId:int} | Change deadline or mandatory status, for Admin and RH |
+| DELETE | /api/job-roles/{jobRoleId:int}/trainings/{trainingId:int} | Remove one association, for Admin and RH |
 | POST / GET | /api/training-records | Record completion / list history |
 | GET | /api/training-records/{recordId:int} | Completion details |
 | DELETE | /api/training-records/{recordId:int} | Delete a completion and reevaluate compliance, for Admin only |
@@ -133,6 +143,8 @@ Send a JSON object with at least one of `name`, `employeeNumber`, `email`, `hire
 An Admin can delete a completion registered in error. Compliance then uses the previous record for that employee and training, or the admission deadline if no record remains.
 
 Training PATCH accepts one or more of `title`, `description`, `esgPillar`, `durationHours` and `validityMonths`. Validity changes apply only to new completions. A training with any associated completion or requirement returns 409 on deletion.
+
+Requirement PATCH accepts `daysAfterHire` and `isMandatory`. The job role and training IDs in the URL identify the association. Set `isMandatory` to `false` to keep the association in `optionalTrainings` and exclude it from compliance. Set it to `true` to return it to `mandatoryTrainings`. Requirement POST, PATCH and DELETE return 204 on success. Removing an association preserves the training definition and completion history.
 
 HTTP responses include 200 for reads, employee PATCH and login, 201 for resource creation, 204 for links and successful deletion, 400 for validation, 401 for missing or invalid authentication, 403 for insufficient roles, 404 for missing resources, and 500 for unexpected failures. Employee PATCH returns 409 for duplicate identifiers, and DELETE returns 409 when training records block deletion. Existing POSTs retain 422 for duplicate employee identifiers and requirement links. Domain and unexpected errors use RFC 7807 ProblemDetails.
 

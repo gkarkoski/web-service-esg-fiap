@@ -41,6 +41,10 @@
     },
     {
       "value": "",
+      "key": "requirement_delete_training_id"
+    },
+    {
+      "value": "",
       "key": "record_id"
     },
     {
@@ -378,6 +382,79 @@
               "mode": "raw"
             }
           }
+        },
+        {
+          "name": "Link disposable requirement for job role 2",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{base_url}}/api/job-roles/2/trainings/{{training_id}}",
+            "body": {
+              "mode": "raw",
+              "raw": "{ \"daysAfterHire\": 30 }"
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "exec": ["pm.collectionVariables.set(\"requirement_delete_training_id\", \"\");"],
+                "type": "text/javascript"
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Disposable requirement linked\", () => pm.response.to.have.status(204));",
+                  "if (pm.response.code === 204) pm.collectionVariables.set(\"requirement_delete_training_id\", pm.collectionVariables.get(\"training_id\"));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        },
+        {
+          "name": "Make the disposable requirement optional",
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{base_url}}/api/job-roles/2/trainings/{{requirement_delete_training_id}}",
+            "body": {
+              "mode": "raw",
+              "raw": "{ \"isMandatory\": false, \"daysAfterHire\": 0 }"
+            },
+            "description": "Admin or RH. The relationship remains in the management query and is excluded from compliance."
+          }
+        },
+        {
+          "name": "List job roles with mandatory and optional trainings",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{base_url}}/api/job-roles?pageNumber=1&pageSize=10"
+          }
+        },
+        {
+          "name": "Delete the disposable requirement",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": "{{base_url}}/api/job-roles/2/trainings/{{requirement_delete_training_id}}",
+            "description": "Admin or RH. Removes only the link created for job role 2."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Disposable requirement removed\", () => pm.response.to.have.status(204));",
+                  "if (pm.response.code === 204) pm.collectionVariables.set(\"requirement_delete_training_id\", \"\");"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
         }
       ]
     },

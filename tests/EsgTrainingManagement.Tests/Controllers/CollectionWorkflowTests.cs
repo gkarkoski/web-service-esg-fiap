@@ -21,6 +21,7 @@ public class CollectionWorkflowTests
         Assert.Empty(variables["employee_delete_id"]);
         Assert.Empty(variables["record_id"]);
         Assert.Empty(variables["training_delete_id"]);
+        Assert.Empty(variables["requirement_delete_training_id"]);
         await using var factory = new CustomWebApplicationFactory();
         using var client = await factory.CreateSeededClientAsync(null);
         foreach (var folder in document.RootElement.GetProperty("item").EnumerateArray())
@@ -39,7 +40,9 @@ public class CollectionWorkflowTests
             var response = await client.SendAsync(message);
             var expected = method switch
             {
-                "GET" or "PATCH" => HttpStatusCode.OK,
+                "GET" => HttpStatusCode.OK,
+                "PATCH" when url.StartsWith("/api/job-roles/") => HttpStatusCode.NoContent,
+                "PATCH" => HttpStatusCode.OK,
                 "DELETE" => HttpStatusCode.NoContent,
                 "POST" when url == "/api/auth/login" => HttpStatusCode.OK,
                 "POST" when url.StartsWith("/api/job-roles/") => HttpStatusCode.NoContent,
@@ -47,6 +50,8 @@ public class CollectionWorkflowTests
                 _ => throw new InvalidOperationException($"Unsupported collection method {method}.")
             };
             Assert.True(expected == response.StatusCode, $"{item.GetProperty("name").GetString()}: expected {expected}, got {response.StatusCode}: {await response.Content.ReadAsStringAsync()}");
+            if (method == "POST" && url == $"/api/job-roles/2/trainings/{variables["training_id"]}")
+                variables["requirement_delete_training_id"] = variables["training_id"];
             if (method != "POST" || expected == HttpStatusCode.NoContent) continue;
             var json = await response.Content.ReadFromJsonAsync<JsonElement>();
             if (url == "/api/auth/login") client.DefaultRequestHeaders.Authorization = new("Bearer", json.GetProperty("token").GetString());
@@ -137,5 +142,17 @@ public class CollectionWorkflowTests
         var trainingSchema = schemas.GetProperty("UpdateTrainingRequest");
         Assert.True(!trainingSchema.TryGetProperty("required", out required) || required.GetArrayLength() == 0);
         Assert.True(trainingActions.GetProperty("delete").GetProperty("responses").TryGetProperty("409", out _));
+
+        var requirements = paths.GetProperty("/api/job-roles/{jobRoleId}/trainings/{trainingId}");
+        foreach (var method in new[] { "post", "patch", "delete" })
+        {
+            var operation = requirements.GetProperty(method);
+            Assert.Contains("Admin or RH", operation.GetProperty("description").GetString());
+            Assert.True(operation.GetProperty("security")[0].TryGetProperty("Bearer", out _));
+            Assert.True(operation.GetProperty("responses").TryGetProperty("204", out _));
+        }
+        var requirementSchema = schemas.GetProperty("UpdateRequirementRequest");
+        Assert.True(!requirementSchema.TryGetProperty("required", out required) || required.GetArrayLength() == 0);
+        Assert.True(schemas.GetProperty("JobRoleResponse").GetProperty("properties").TryGetProperty("optionalTrainings", out _));
     }
 }

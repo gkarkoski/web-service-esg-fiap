@@ -82,3 +82,9 @@ The Release build completed with zero warnings and errors. All 107 tests passed.
 ## V2 Phase 5 — Training definitions
 
 The Release build completed with zero warnings and errors. All 125 tests passed, including Admin and RH permissions, partial updates, unchanged expiry on prior records, and separate deletion conflicts for requirements and completions. Swagger and the 24-request collection workflow passed against the test host. No schema change was required.
+
+## V2 Phase 6 — Training requirements
+
+The Release build completed with zero warnings and errors. All 139 tests passed. HTTP tests verified Admin and RH authorization, composite-key protection, optional requirements in management, exclusion from compliance, and historical records after unlinking. Swagger and the 28-request collection workflow passed against the InMemory host.
+
+A separate Oracle FIAP transaction confirmed that the management projection, compliance queries, requirement changes, retention of historical expiration dates, and restricted training deletions work against the real schema. It tested blocking foreign keys for both a requirement and a completion. The transaction was rolled back and the synthetic rows were confirmed absent. No concurrent requests were exercised and no schema change was required.

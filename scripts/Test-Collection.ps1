@@ -14,4 +14,5 @@ if (($collection.variable | Where-Object key -eq jwt_token).value -ne '') { thro
 if (($collection.variable | Where-Object key -eq employee_delete_id).value -ne '') { throw 'The exported disposable employee ID must be empty.' }
 if (($collection.variable | Where-Object key -eq record_id).value -ne '') { throw 'The exported training record ID must be empty.' }
 if (($collection.variable | Where-Object key -eq training_delete_id).value -ne '') { throw 'The exported disposable training ID must be empty.' }
+if (($collection.variable | Where-Object key -eq requirement_delete_training_id).value -ne '') { throw 'The exported disposable requirement training ID must be empty.' }
 Write-Output "Collection JSON, workflow folders, variables and $($requests.Count) requests validated. Actual Postman/Insomnia import is a separate check."
