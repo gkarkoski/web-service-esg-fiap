@@ -33,7 +33,7 @@ public class CustomWebApplicationFactory(string signingKey = "test-only-signing-
     {
         var client = CreateClient();
         using var scope = Services.CreateScope();
-        await DbSeeder.SeedAsync(scope.ServiceProvider.GetRequiredService<AppDbContext>(), TimeProvider.System);
+        await DbSeeder.SeedAsync(scope.ServiceProvider.GetRequiredService<AppDbContext>(), TimeProvider.System, includeDemo: true);
         if (role is not null)
         {
             var (email, password) = role switch

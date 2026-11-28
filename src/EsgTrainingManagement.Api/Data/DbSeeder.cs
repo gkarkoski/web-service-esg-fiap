@@ -8,9 +8,15 @@ public static class DbSeeder
 {
     public static Guid EmployeeId(int number) => Guid.Parse($"00000000-0000-0000-0000-{number:D12}");
 
-    public static async Task SeedAsync(AppDbContext db, TimeProvider clock, CancellationToken ct = default)
+    public static async Task SeedAsync(AppDbContext db, TimeProvider clock, bool includeDemo = false,
+        CancellationToken ct = default)
     {
-        var now = clock.GetUtcNow().UtcDateTime;
+        await SeedReferenceDataAsync(db, ct);
+        if (includeDemo) await SeedDemonstrationDataAsync(db, clock, ct);
+    }
+
+    private static async Task SeedReferenceDataAsync(AppDbContext db, CancellationToken ct)
+    {
         var roles = new[]
         {
             new JobRole
@@ -42,6 +48,11 @@ public static class DbSeeder
         }
 
         await db.SaveChangesAsync(ct);
+    }
+
+    private static async Task SeedDemonstrationDataAsync(AppDbContext db, TimeProvider clock, CancellationToken ct)
+    {
+        var now = clock.GetUtcNow().UtcDateTime;
         var examples = new[]
         {
             new Training

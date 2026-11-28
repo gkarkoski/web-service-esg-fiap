@@ -17,7 +17,7 @@ public class ComplianceQueryTests
     {
         await using var db = CreateDatabase();
         var clock = new FixedTimeProvider(Now);
-        await DbSeeder.SeedAsync(db, clock);
+        await DbSeeder.SeedAsync(db, clock, includeDemo: true);
         var service = new ComplianceService(db, clock);
         var pending = await service.GetAsync(DbSeeder.EmployeeId(4), default);
         Assert.All(pending.MandatoryTrainings, x => Assert.Equal(ComplianceStatus.Pending, x.Status));
@@ -43,7 +43,7 @@ public class ComplianceQueryTests
     {
         var clock = new FixedTimeProvider(Now);
         await using var db = CreateDatabase();
-        await DbSeeder.SeedAsync(db, clock);
+        await DbSeeder.SeedAsync(db, clock, includeDemo: true);
         var service = new ComplianceService(db, clock);
         var issues = await service.ListIssuesAsync(new() { PageSize = 50 }, default);
         Assert.Equal(10, issues.TotalCount);
@@ -64,7 +64,7 @@ public class ComplianceQueryTests
     {
         await using var db = CreateDatabase();
         var clock = new FixedTimeProvider(Now);
-        await DbSeeder.SeedAsync(db, clock);
+        await DbSeeder.SeedAsync(db, clock, includeDemo: true);
         var service = new ComplianceService(db, clock);
 
         Assert.Equal(new EsgIndicatorResponse(5, 5, 0, 3, 2, 60m, 40m, 1, 1, 1, 30),
@@ -105,7 +105,7 @@ public class ComplianceQueryTests
     {
         await using var db = CreateDatabase();
         var clock = new FixedTimeProvider(Now);
-        await DbSeeder.SeedAsync(db, clock);
+        await DbSeeder.SeedAsync(db, clock, includeDemo: true);
         var service = new ComplianceService(db, clock);
         var rows = await db.TrainingRecords.ToListAsync();
         foreach (var row in rows) row.ExpiresAt = null;
@@ -147,7 +147,7 @@ public class ComplianceQueryTests
     {
         await using var db = CreateDatabase();
         var clock = new FixedTimeProvider(Now);
-        await DbSeeder.SeedAsync(db, clock);
+        await DbSeeder.SeedAsync(db, clock, includeDemo: true);
         var service = new ComplianceService(db, clock);
         foreach (var employee in await db.Employees.Where(x => x.Id == DbSeeder.EmployeeId(4) ||
                      x.Id == DbSeeder.EmployeeId(5)).ToListAsync())

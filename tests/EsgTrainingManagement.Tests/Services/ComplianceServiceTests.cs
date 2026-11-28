@@ -46,7 +46,7 @@ public class ComplianceServiceTests
     public async Task QueryUsesMostRecentCompletionAndUniqueTieBreaker()
     {
         await using var db = new AppDbContext(new DbContextOptionsBuilder<AppDbContext>().UseInMemoryDatabase(Guid.NewGuid().ToString()).Options);
-        await DbSeeder.SeedAsync(db, new FixedTimeProvider(Now));
+        await DbSeeder.SeedAsync(db, new FixedTimeProvider(Now), includeDemo: true);
         var id = DbSeeder.EmployeeId(1);
         db.TrainingRecords.Add(new() { EmployeeId = id, TrainingId = 1, CompletedAt = Now.AddDays(-1), ExpiresAt = Now.AddDays(-1), CertificateCode = "NEWER-EXPIRED" });
         await db.SaveChangesAsync();

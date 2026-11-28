@@ -12,7 +12,9 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi.Models;
 
-var builder = WebApplication.CreateBuilder(args);
+const string seedDemoArgument = "--seed-demo";
+var seedDemo = args.Contains(seedDemoArgument, StringComparer.Ordinal);
+var builder = WebApplication.CreateBuilder(args.Where(arg => arg != seedDemoArgument).ToArray());
 builder.Services.AddControllers().AddJsonOptions(o =>
     o.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter(allowIntegerValues: false)));
 builder.Services.AddFluentValidationAutoValidation();
@@ -79,13 +81,21 @@ if (!app.Environment.IsEnvironment("Testing"))
 {
     var connection = app.Configuration.GetConnectionString("DefaultConnection");
     if (string.IsNullOrWhiteSpace(connection))
+    {
+        if (seedDemo) throw new InvalidOperationException("--seed-demo requires a configured Oracle connection.");
         app.Logger.LogWarning("Oracle connection is not configured. Database migration and seed were not executed.");
+    }
     else
     {
         await using var scope = app.Services.CreateAsyncScope();
         var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
         await db.Database.MigrateAsync();
-        await DbSeeder.SeedAsync(db, scope.ServiceProvider.GetRequiredService<TimeProvider>());
+        await DbSeeder.SeedAsync(db, scope.ServiceProvider.GetRequiredService<TimeProvider>(), includeDemo: seedDemo);
+        if (seedDemo)
+        {
+            app.Logger.LogInformation("Demonstration data initialized.");
+            return;
+        }
     }
 }
 
