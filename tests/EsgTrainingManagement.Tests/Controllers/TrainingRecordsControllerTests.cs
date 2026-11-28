@@ -72,6 +72,7 @@ public class TrainingRecordsControllerTests
         using var client = await factory.CreateSeededClientAsync(role);
         const string path = "/api/training-records/1";
         Assert.Equal(expected, (await client.DeleteAsync(path)).StatusCode);
+        Assert.Equal(expected, (await client.PostAsJsonAsync("/api/training-records", new { })).StatusCode);
         if (role is not null) Assert.Equal(HttpStatusCode.OK, (await client.GetAsync(path)).StatusCode);
     }
 
