@@ -59,7 +59,7 @@ Swagger is available at [http://localhost:8080/swagger](http://localhost:8080/sw
 | auditor@esg.com | Auditor@123 | Auditor |
 | rh@esg.com | RH@123 | RH |
 
-Replace DemoUsers configuration and use a private JWT key for real deployment. All three roles can read. Admin can perform all writes and RH can update employees. Login is anonymous.
+Replace DemoUsers configuration and use a private JWT key for real deployment. All three roles can read. Admin can perform all writes. RH can update employees and manage trainings. Login is anonymous.
 
 ## Database
 
@@ -91,7 +91,7 @@ The command applies migrations, initializes the three fixed roles and adds four 
 
 ## Endpoints
 
-All routes require Bearer authentication except login. Writes require Admin, with employee PATCH also available to RH. Creation responses include Location; linking a requirement returns 204. Roles and departments cannot be created through the API.
+All routes require Bearer authentication except login. Admin and RH can update employees and manage training definitions. Admin can perform all writes. Creation responses include Location and linking a requirement returns 204. Roles and departments cannot be created through the API.
 
 | Method | Route | Behavior |
 | --- | --- | --- |
@@ -102,6 +102,8 @@ All routes require Bearer authentication except login. Writes require Admin, wit
 | DELETE | /api/employees/{employeeId:guid} | Delete an employee with no training history, for Admin only |
 | POST / GET | /api/trainings | Create / list trainings |
 | GET | /api/trainings/{trainingId:int} | Training details |
+| PATCH | /api/trainings/{trainingId:int} | Update selected training fields, for Admin and RH |
+| DELETE | /api/trainings/{trainingId:int} | Delete an unused training, for Admin and RH |
 | GET | /api/job-roles | Roles and mandatory trainings |
 | POST | /api/job-roles/{jobRoleId:int}/trainings/{trainingId:int} | Link mandatory training |
 | POST / GET | /api/training-records | Record completion / list history |
@@ -129,6 +131,8 @@ Employee creation receives jobRole as a fixed enum string; its integer jobRoleId
 Send a JSON object with at least one of `name`, `employeeNumber`, `email`, `hireDate`, `isActive`, or `jobRole` to PATCH an employee. Omitted fields keep their values. The request rejects explicit nulls, unknown properties and attempts to set the ID or department. A change to `jobRole` changes the derived department and applicable training requirements. A change to `hireDate` affects compliance deadlines. Use `{"isActive":false}` to deactivate an employee with training history while retaining their records.
 
 An Admin can delete a completion registered in error. Compliance then uses the previous record for that employee and training, or the admission deadline if no record remains.
+
+Training PATCH accepts one or more of `title`, `description`, `esgPillar`, `durationHours` and `validityMonths`. Validity changes apply only to new completions. A training with any associated completion or requirement returns 409 on deletion.
 
 HTTP responses include 200 for reads, employee PATCH and login, 201 for resource creation, 204 for links and successful deletion, 400 for validation, 401 for missing or invalid authentication, 403 for insufficient roles, 404 for missing resources, and 500 for unexpected failures. Employee PATCH returns 409 for duplicate identifiers, and DELETE returns 409 when training records block deletion. Existing POSTs retain 422 for duplicate employee identifiers and requirement links. Domain and unexpected errors use RFC 7807 ProblemDetails.
 

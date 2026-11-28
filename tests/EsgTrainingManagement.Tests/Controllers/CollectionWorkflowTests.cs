@@ -20,6 +20,7 @@ public class CollectionWorkflowTests
         variables["base_url"] = "";
         Assert.Empty(variables["employee_delete_id"]);
         Assert.Empty(variables["record_id"]);
+        Assert.Empty(variables["training_delete_id"]);
         await using var factory = new CustomWebApplicationFactory();
         using var client = await factory.CreateSeededClientAsync(null);
         foreach (var folder in document.RootElement.GetProperty("item").EnumerateArray())
@@ -56,7 +57,13 @@ public class CollectionWorkflowTests
                     : "employee_id";
                 variables[variable] = json.GetProperty("id").GetString()!;
             }
-            else if (url == "/api/trainings") variables["training_id"] = json.GetProperty("id").ToString();
+            else if (url == "/api/trainings")
+            {
+                var variable = item.GetProperty("name").GetString() == "Create disposable training"
+                    ? "training_delete_id"
+                    : "training_id";
+                variables[variable] = json.GetProperty("id").ToString();
+            }
             else if (url == "/api/training-records") variables["record_id"] = json.GetProperty("id").ToString();
         }
     }
@@ -121,5 +128,14 @@ public class CollectionWorkflowTests
         Assert.Contains("Admin only", recordDelete.GetProperty("description").GetString());
         Assert.True(recordDelete.GetProperty("security")[0].TryGetProperty("Bearer", out _));
         Assert.True(recordDelete.GetProperty("responses").TryGetProperty("204", out _));
+
+        Assert.Contains("Admin or RH", paths.GetProperty("/api/trainings").GetProperty("post")
+            .GetProperty("description").GetString());
+        var trainingActions = paths.GetProperty("/api/trainings/{trainingId}");
+        var trainingPatch = trainingActions.GetProperty("patch");
+        Assert.Contains("new completions", trainingPatch.GetProperty("description").GetString());
+        var trainingSchema = schemas.GetProperty("UpdateTrainingRequest");
+        Assert.True(!trainingSchema.TryGetProperty("required", out required) || required.GetArrayLength() == 0);
+        Assert.True(trainingActions.GetProperty("delete").GetProperty("responses").TryGetProperty("409", out _));
     }
 }

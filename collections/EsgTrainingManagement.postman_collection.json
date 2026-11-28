@@ -37,6 +37,10 @@
     },
     {
       "value": "",
+      "key": "training_delete_id"
+    },
+    {
+      "value": "",
       "key": "record_id"
     },
     {
@@ -274,6 +278,71 @@
             "header": [],
             "url": "{{base_url}}/api/trainings/{{training_id}}"
           }
+        },
+        {
+          "name": "Update training duration",
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{base_url}}/api/trainings/{{training_id}}",
+            "body": {
+              "mode": "raw",
+              "raw": "{ \"durationHours\": 6 }"
+            },
+            "description": "Admin or RH. Omitted fields are preserved."
+          }
+        },
+        {
+          "name": "Create disposable training",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{base_url}}/api/trainings",
+            "body": {
+              "mode": "raw",
+              "raw": "{ \"title\": \"Disposable Training\", \"description\": \"Temporary workflow item\", \"esgPillar\": \"Social\", \"durationHours\": 1, \"validityMonths\": 0 }"
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "exec": ["pm.collectionVariables.set(\"training_delete_id\", \"\");"],
+                "type": "text/javascript"
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Disposable training created\", () => pm.response.to.have.status(201));",
+                  "if (pm.response.code === 201) pm.collectionVariables.set(\"training_delete_id\", pm.response.json().id);"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        },
+        {
+          "name": "Delete disposable training",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": "{{base_url}}/api/trainings/{{training_delete_id}}",
+            "description": "Admin or RH. Targets the training created by the preceding request."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Disposable training deleted\", () => pm.response.to.have.status(204));",
+                  "if (pm.response.code === 204) pm.collectionVariables.set(\"training_delete_id\", \"\");"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
         }
       ]
     },

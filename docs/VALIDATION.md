@@ -78,3 +78,7 @@ The Release build completed without warnings and all 102 tests passed. Tests ver
 ## V2 Phase 4 — Training records
 
 The Release build completed with zero warnings and errors. All 107 tests passed. HTTP tests verified Admin-only deletion, unchanged related data, and compliance based on the previous completion or the admission deadline. Swagger and the 21-request collection workflow were verified against the test host. No schema change was required.
+
+## V2 Phase 5 — Training definitions
+
+The Release build completed with zero warnings and errors. All 125 tests passed, including Admin and RH permissions, partial updates, unchanged expiry on prior records, and separate deletion conflicts for requirements and completions. Swagger and the 24-request collection workflow passed against the test host. No schema change was required.
