@@ -46,7 +46,7 @@ public class ComplianceQueryTests
         await DbSeeder.SeedAsync(db, clock, includeDemo: true);
         var service = new ComplianceService(db, clock);
         var issues = await service.ListIssuesAsync(new() { PageSize = 50 }, default);
-        Assert.Equal(10, issues.TotalCount);
+        Assert.Equal(19, issues.TotalCount);
         Assert.DoesNotContain(issues.Items, x => x.Status == ComplianceStatus.WithinDeadline);
         var record = await db.TrainingRecords.SingleAsync(x => x.EmployeeId == DbSeeder.EmployeeId(3) && x.TrainingId == 1);
         record.ExpiresAt = Now.AddDays(31);
@@ -54,7 +54,7 @@ public class ComplianceQueryTests
         employee!.IsActive = false;
         await db.SaveChangesAsync();
         await service.IndicatorsAsync(60, default);
-        Assert.Equal(5, (await service.ListIssuesAsync(new() { PageSize = 50 }, default)).TotalCount);
+        Assert.Equal(11, (await service.ListIssuesAsync(new() { PageSize = 50 }, default)).TotalCount);
         Assert.Equal(ComplianceStatus.Compliant, (await service.GetAsync(DbSeeder.EmployeeId(3), default))
             .MandatoryTrainings.Single(x => x.TrainingId == 1).Status);
     }

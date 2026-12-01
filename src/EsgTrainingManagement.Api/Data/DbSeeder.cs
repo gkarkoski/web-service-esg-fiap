@@ -74,6 +74,24 @@ public static class DbSeeder
             {
                 Title = "Environmental Education", Description = "Waste management and sustainability",
                 EsgPillar = EsgPillar.Environmental, DurationHours = 2, ValidityMonths = 12
+            },
+            new Training
+            {
+                Title = "Workplace Diversity and Discrimination Prevention",
+                Description = "Recognizing workplace bias and preventing discrimination in everyday decisions",
+                EsgPillar = EsgPillar.Social, DurationHours = 3, ValidityMonths = 12
+            },
+            new Training
+            {
+                Title = "Accessibility and Disability Inclusion",
+                Description = "Identifying accessibility barriers and supporting employees with disabilities",
+                EsgPillar = EsgPillar.Social, DurationHours = 2, ValidityMonths = 12
+            },
+            new Training
+            {
+                Title = "Inclusive Conduct and Reporting Channels",
+                Description = "Practicing respectful workplace conduct and using internal channels to report discrimination",
+                EsgPillar = EsgPillar.Social, DurationHours = 2, ValidityMonths = 12
             }
         };
         foreach (var training in examples)

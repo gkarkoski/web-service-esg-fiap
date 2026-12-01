@@ -37,7 +37,7 @@ public class ComplianceControllerTests
             ["completedAt", "deadline", "esgPillar", "expiresAt", "status", "trainingId", "trainingTitle"];
         foreach (var training in dossier.GetProperty("mandatoryTrainings").EnumerateArray())
             Assert.Equal(trainingFields, training.EnumerateObject().Select(property => property.Name).Order());
-        Assert.Equal(4, dossier.GetProperty("mandatoryTrainings").GetArrayLength());
+        Assert.Equal(7, dossier.GetProperty("mandatoryTrainings").GetArrayLength());
 
         var issues = await client.GetFromJsonAsync<JsonElement>("/api/compliance/issues");
         var issue = issues.GetProperty("items")[0];

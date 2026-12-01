@@ -235,7 +235,7 @@ public class EmployeesControllerTests
         Assert.Equal(HttpStatusCode.OK, (await admin.GetAsync(path)).StatusCode);
         var history = await admin.GetFromJsonAsync<PagedResponse<TrainingRecordResponse>>(
             $"/api/training-records?employeeId={id}");
-        Assert.Equal(4, history!.TotalCount);
+        Assert.Equal(7, history!.TotalCount);
     }
 
     [Theory]
