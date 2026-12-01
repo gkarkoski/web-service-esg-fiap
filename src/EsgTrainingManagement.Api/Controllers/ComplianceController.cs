@@ -20,7 +20,7 @@ public class ComplianceController(ComplianceService service) : ControllerBase
     public Task<PagedResponse<ComplianceRow>> ListIssues([FromQuery] ComplianceQuery query, CancellationToken ct) =>
         service.ListIssuesAsync(query, ct);
 
-    [HttpGet("esg-indicators")]
+    [HttpGet("summary")]
     [EndpointDescription("Returns one organizational summary object in place of the previous array by ESG pillar. " +
                          "Compliance uses active employees and expirationWindowDays defaults to 30. " +
                          "The window must be a positive integer within the supported UTC date range.")]
