@@ -11,7 +11,7 @@ public class ComplianceControllerTests
     [Theory]
     [InlineData("/api/compliance/employees/00000000-0000-0000-0000-000000000001")]
     [InlineData("/api/compliance/issues")]
-    [InlineData("/api/compliance/esg-indicators")]
+    [InlineData("/api/compliance/summary")]
     public async Task GetReturnsHttp200(string path)
     {
         await using var factory = new CustomWebApplicationFactory();
@@ -53,7 +53,7 @@ public class ComplianceControllerTests
     {
         await using var factory = new CustomWebApplicationFactory();
         using var client = await factory.CreateSeededClientAsync("Auditor");
-        var response = await client.GetAsync("/api/compliance/esg-indicators" + query);
+        var response = await client.GetAsync("/api/compliance/summary" + query);
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
         var indicators = await response.Content.ReadFromJsonAsync<JsonElement>();
         Assert.Equal(JsonValueKind.Object, indicators.ValueKind);
@@ -83,7 +83,7 @@ public class ComplianceControllerTests
     {
         await using var factory = new CustomWebApplicationFactory();
         using var client = await factory.CreateSeededClientAsync();
-        var response = await client.GetAsync($"/api/compliance/esg-indicators?expirationWindowDays={value}");
+        var response = await client.GetAsync($"/api/compliance/summary?expirationWindowDays={value}");
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
         var error = await response.Content.ReadFromJsonAsync<JsonElement>();
         Assert.Contains(error.GetProperty("errors").EnumerateObject(),

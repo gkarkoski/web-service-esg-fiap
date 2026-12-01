@@ -1,10 +1,10 @@
 # ESG Training Management
 
-ASP.NET Core 8 REST API for mandatory corporate training, certification expiry, and ESG compliance.
+ASP.NET Core 8 REST API for managing mandatory corporate training, certification expiry, and ESG compliance. The demonstration illustrates theme 3.3 (*Inclusão e diversidade corporativa*) through training in workplace inclusion, accessibility, and discrimination prevention.
 
 ## Architecture
 
-The REST API applies ASP.NET Core MVC through controllers that handle HTTP requests and return JSON responses. Models represent the domain, request and response DTOs define the API contracts, services implement business rules, and EF Core handles persistence.
+The project team discussed MVVM with the course tutor and agreed to use ASP.NET Core MVC for this JSON REST API. Controllers handle HTTP requests and return JSON responses. Models represent the domain, request and response DTOs define the API contracts, services implement business rules, and EF Core handles persistence.
 
 ```text
 web-service-esg-fiap.sln
@@ -79,7 +79,13 @@ For a fresh evaluation database, run this one-time command with the Oracle conne
 dotnet run --project src/EsgTrainingManagement.Api --launch-profile http -- --seed-demo
 ```
 
-The command applies migrations, initializes the three fixed roles and adds four example trainings, twelve requirements, five employees and twelve records. It exits after initialization. Start the API normally afterward. Initial dates are relative to the injected UTC clock. On a database with existing data, normal startup preserves changes to demonstration rows and leaves deleted rows absent. Explicitly invoking `--seed-demo` again can fill missing examples, so reserve it for deliberate evaluation setup.
+The command applies migrations and initializes the three fixed roles. In a fresh database, it adds seven example trainings, 21 requirements, five employees and 21 completion records. It exits after initialization. Start the API normally afterward. Initial dates are relative to the injected UTC clock. On a database with existing data, normal startup preserves changes to demonstration rows and leaves deleted rows absent. Explicitly invoking `--seed-demo` again can fill missing examples, so reserve it for deliberate evaluation setup.
+
+Three of the example trainings address theme 3.3 and are mandatory for all three demonstration roles.
+
+- **Workplace Diversity and Discrimination Prevention** covers workplace bias and how to prevent discrimination in everyday decisions.
+- **Accessibility and Disability Inclusion** covers identifying accessibility barriers and supporting employees with disabilities.
+- **Inclusive Conduct and Reporting Channels** covers respectful conduct and how to report discrimination through internal channels.
 
 | Seed employee GUID | Initial state |
 | --- | --- |
@@ -121,7 +127,7 @@ All routes require Bearer authentication except login. Resource creation respons
 | DELETE | /api/training-records/{recordId:int} | Delete a completion and reevaluate compliance, for Admin only |
 | GET | /api/compliance/employees/{employeeId:guid} | Compliance dossier |
 | GET | /api/compliance/issues | Active employees' outstanding obligations |
-| GET | /api/compliance/esg-indicators | Organizational compliance summary, with optional `expirationWindowDays` |
+| GET | /api/compliance/summary | Organizational compliance summary, with optional `expirationWindowDays` |
 
 Lists accept pageNumber (default 1) and pageSize (default 10, maximum 50), and return items, pageNumber, pageSize, totalCount and totalPages. Invalid pagination returns 400. Filters: employees use jobRoleId/isActive; trainings use esgPillar/title; records use employeeId/trainingId; issues use status/department. Each issue row represents one employee-training obligation. Queries use no tracking, DTO projections, deterministic ordering, database counts and database pagination. Indicators aggregate in the database.
 
@@ -164,9 +170,9 @@ Expired records remain Expired rather than Pending. Admission deadlines only app
 
 The employee dossier includes the department in `employee.department`. Each `mandatoryTrainings` item contains the training, deadline, latest completion, expiry and status. Individual adherence is (Compliant + ExpiringSoon) / (Compliant + ExpiringSoon + Expired + Pending) × 100. WithinDeadline is excluded from the denominator. When there are no due obligations, the dossier reports 100% adherence and a due count of zero.
 
-### Organizational ESG indicators
+### Organizational compliance summary
 
-`GET /api/compliance/esg-indicators` now returns a single organization-wide summary object, replacing the previous array by ESG pillar. It reports total, active and inactive employees, compliant and non-compliant active employees, both percentages, and employee counts for pending, expired and upcoming mandatory trainings.
+`GET /api/compliance/summary` returns a single organization-wide summary. It reports total, active and inactive employees, compliant and non-compliant active employees, both percentages, and employee counts for pending, expired and soon-to-expire mandatory trainings.
 
 An active employee is non-compliant if any mandatory training is Pending or Expired. Active employees without due obligations are compliant. An upcoming expiration does not change overall compliance. Each employee counts once per category and can appear in more than one category. Each percentage uses active employees as its denominator and is rounded to at most two decimal places, with midpoints rounded away from zero. An organization with no active employees reports zero for both percentages.
 

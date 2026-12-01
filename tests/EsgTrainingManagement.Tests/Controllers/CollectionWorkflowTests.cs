@@ -97,13 +97,13 @@ public class CollectionWorkflowTests
             Assert.True(security[0].TryGetProperty("Bearer", out _));
         }
 
-        var indicators = paths.GetProperty("/api/compliance/esg-indicators").GetProperty("get");
-        Assert.True(indicators.GetProperty("security")[0].TryGetProperty("Bearer", out _));
-        Assert.Contains("previous array", indicators.GetProperty("description").GetString());
-        var window = Assert.Single(indicators.GetProperty("parameters").EnumerateArray());
+        var summary = paths.GetProperty("/api/compliance/summary").GetProperty("get");
+        Assert.True(summary.GetProperty("security")[0].TryGetProperty("Bearer", out _));
+        Assert.Contains("organizational summary", summary.GetProperty("description").GetString());
+        var window = Assert.Single(summary.GetProperty("parameters").EnumerateArray());
         Assert.Equal("expirationWindowDays", window.GetProperty("name").GetString());
         Assert.Equal(30, window.GetProperty("schema").GetProperty("default").GetInt32());
-        var responses = indicators.GetProperty("responses");
+        var responses = summary.GetProperty("responses");
         Assert.True(responses.TryGetProperty("400", out _));
         var responseSchema = responses.GetProperty("200").GetProperty("content").GetProperty("application/json")
             .GetProperty("schema");

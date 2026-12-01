@@ -542,7 +542,7 @@
       ]
     },
     {
-      "name": "6. Compliance & ESG Indicators",
+      "name": "6. Compliance",
       "item": [
         {
           "name": "Employee compliance dossier",
@@ -570,20 +570,20 @@
           }
         },
         {
-          "name": "ESG indicators",
+          "name": "Organizational compliance summary",
           "request": {
             "method": "GET",
             "header": [],
-            "url": "{{base_url}}/api/compliance/esg-indicators",
+            "url": "{{base_url}}/api/compliance/summary",
             "description": "Returns one organizational summary object with a default 30-day expiration window."
           }
         },
         {
-          "name": "ESG indicators with a 60-day expiration window",
+          "name": "Organizational compliance summary with a 60-day expiration window",
           "request": {
             "method": "GET",
             "header": [],
-            "url": "{{base_url}}/api/compliance/esg-indicators?expirationWindowDays=60"
+            "url": "{{base_url}}/api/compliance/summary?expirationWindowDays=60"
           }
         }
       ]

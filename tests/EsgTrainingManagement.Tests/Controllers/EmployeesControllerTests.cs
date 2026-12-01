@@ -143,7 +143,7 @@ public class EmployeesControllerTests
         var deactivate = await rh.PatchAsJsonAsync(employeePath, new { isActive = false });
         Assert.Equal(HttpStatusCode.OK, deactivate.StatusCode);
         Assert.Equal(original with { IsActive = false }, await deactivate.Content.ReadFromJsonAsync<EmployeeResponse>());
-        var indicators = await rh.GetFromJsonAsync<EsgIndicatorResponse>("/api/compliance/esg-indicators");
+        var indicators = await rh.GetFromJsonAsync<EsgIndicatorResponse>("/api/compliance/summary");
         Assert.NotNull(indicators);
         Assert.Equal(5, indicators.TotalEmployees);
         Assert.Equal(4, indicators.ActiveEmployees);

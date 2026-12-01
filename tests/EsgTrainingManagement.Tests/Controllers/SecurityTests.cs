@@ -13,7 +13,7 @@ public class SecurityTests
     [InlineData("/api/job-roles")]
     [InlineData("/api/training-records")]
     [InlineData("/api/compliance/issues")]
-    [InlineData("/api/compliance/esg-indicators")]
+    [InlineData("/api/compliance/summary")]
     public async Task AnonymousAndInvalidTokensCannotRead(string path)
     {
         await using var factory = new CustomWebApplicationFactory();

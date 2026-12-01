@@ -38,7 +38,7 @@ public class TrainingRequirementsControllerTests
         using var client = await factory.CreateSeededClientAsync(role);
         var id = await CreateTrainingAsync(client);
         var path = $"/api/job-roles/1/trainings/{id}";
-        const string indicatorsPath = "/api/compliance/esg-indicators";
+        const string indicatorsPath = "/api/compliance/summary";
         var initial = await client.GetFromJsonAsync<EsgIndicatorResponse>(indicatorsPath);
         Assert.NotNull(initial);
         Assert.Equal(HttpStatusCode.NoContent, (await client.PostAsJsonAsync(path, new { daysAfterHire = 500 })).StatusCode);
